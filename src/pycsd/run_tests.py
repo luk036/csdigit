@@ -10,4 +10,5 @@ sys.path.append("./csd")
 import unittest
 from test import *  # noqa: F403
 
-unittest.main()
+if __name__ == "__main__":
+    unittest.main()

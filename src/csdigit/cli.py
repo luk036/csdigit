@@ -41,6 +41,11 @@ def parse_args(args: List[str]) -> argparse.Namespace:
 
     Returns:
       :obj:`argparse.Namespace`: command line parameters namespace
+
+    Examples:
+        >>> args = parse_args(["-c", "28.5"])
+        >>> args.decimal, args.places, args.csdstr
+        (28.5, 4, '')
     """
     # Create argument parser with program description
     parser = argparse.ArgumentParser(description="Converts a decimal to a CSD format")
@@ -126,6 +131,9 @@ def setup_logging(loglevel: int) -> None:
 
     Args:
       loglevel (int): minimum loglevel for emitting messages
+
+    Examples:
+        >>> setup_logging(logging.INFO)
     """
     # Configure logging format and output stream
     logformat = "[%(asctime)s] %(levelname)s:%(name)s:%(message)s"
@@ -146,6 +154,14 @@ def main(args: List[str]) -> None:
     Args:
       args (List[str]): command line parameters as list of strings
           (for example  ``["--verbose", "42"]``).
+
+    Examples:
+        >>> main(["-c", "28.5", "-p", "4"])
+        +00-00.+000
+        >>> main(["-f", "28.5", "-z", "4"])
+        +00-00.+
+        >>> main(["-d", "+00-00.+"])
+        28.5
     """
     parsed_args = parse_args(args)
     setup_logging(parsed_args.loglevel)
@@ -168,6 +184,14 @@ def run() -> None:
     """Calls :func:`main` passing the CLI arguments extracted from :obj:`sys.argv`
 
     This function can be used as entry point to create console scripts with setuptools.
+
+    Examples:
+        >>> import sys
+        >>> old_argv = sys.argv
+        >>> sys.argv = ["prog", "-d", "+00-00.+"]
+        >>> run()
+        28.5
+        >>> sys.argv = old_argv
     """
     # Pass all arguments except the script name
     main(sys.argv[1:])

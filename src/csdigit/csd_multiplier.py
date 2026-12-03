@@ -71,6 +71,13 @@ def validate_csd(csd: str, max_power: int, *, context: str = "") -> None:
 def _normalize_specs(
     coeffs: Iterable[Union[MultiplierSpec, tuple[str, str, int, int]]],
 ) -> list[MultiplierSpec]:
+    """Coerce tuples and specs into a uniform list of :class:`MultiplierSpec`.
+
+    Examples:
+        >>> specs = _normalize_specs([("h0", "+0-", 8, 2)])
+        >>> specs[0].name
+        'h0'
+    """
     return [
         spec if isinstance(spec, MultiplierSpec) else MultiplierSpec(*spec)
         for spec in coeffs
@@ -81,6 +88,12 @@ def _build_range_expr(csd: str, start: int, length: int, max_power: int) -> str:
     """Build a flat Verilog expression for csd[start:start+length].
 
     Returns empty string if the range has no non-zero digits.
+
+    Examples:
+        >>> _build_range_expr("+0-", 0, 3, 2)
+        'x_shift2 - x_shift0'
+        >>> _build_range_expr("000", 0, 3, 2)
+        ''
     """
     expr_parts: list[str] = []
     for i in range(start, start + length):
@@ -104,7 +117,12 @@ def _build_range_expr(csd: str, start: int, length: int, max_power: int) -> str:
 
 
 def _find_pattern_occurrences(csd: str, pattern: str) -> list[int]:
-    """Find all non-overlapping positions of |pattern| in |csd|."""
+    """Find all non-overlapping positions of |pattern| in |csd|.
+
+    Examples:
+        >>> _find_pattern_occurrences("+0-0+0-0", "+0-0")
+        [0, 4]
+    """
     positions: list[int] = []
     pos = 0
     while True:
@@ -135,6 +153,28 @@ def generate_csd_multiplier(csd: str, input_width: int, max_power: int) -> str:
     Raises:
         ValueError: If csd length doesn't match max_power+1 or the string
                     contains characters other than '+', '-', '0'
+
+    Examples:
+        >>> code = generate_csd_multiplier("000", 8, 2)
+        >>> "assign result = 0;" in code
+        True
+        >>> code = generate_csd_multiplier("+0-0+0-0", 8, 7)
+        >>> "LCSRe" in code
+        True
+        >>> code = generate_csd_multiplier("-0-", 8, 2)
+        >>> "-x_shift2" in code
+        True
+        >>> code = generate_csd_multiplier("+0-0", 8, 3)
+        >>> "x_shift3 - x_shift1" in code
+        True
+        >>> generate_csd_multiplier("+x", 8, 1)
+        Traceback (most recent call last):
+            ...
+        ValueError: CSD string can only contain '+', '-', or '0'
+        >>> generate_csd_multiplier("+0-", 8, 3)
+        Traceback (most recent call last):
+            ...
+        ValueError: CSD length 3 doesn't match max_power=3 (should be max_power+1)
     """
     validate_csd(csd, max_power)
 
@@ -246,6 +286,11 @@ def _find_cross_patterns(
     """Find substrings (NNZ >= min_nnz) appearing in >= 2 CSD strings.
 
     Returns dict mapping pattern -> [(csd_idx, position), ...].
+
+    Examples:
+        >>> cross = _find_cross_patterns(["+0-0+0-0", "+0-0+0-0+0-0"])
+        >>> "+0-" in cross, len(cross["+0-"])
+        (True, 5)
     """
     patterns: dict[str, list[tuple[int, int]]] = {}
     for ci, csd in enumerate(csd_list):
@@ -272,6 +317,14 @@ def _build_coeff_expr(
     """Build a single coefficient's expression, using shared CSE wire if applicable.
 
     The expression is: gap_terms + shifted_cse + gap_terms + ...
+
+    Examples:
+        >>> _build_coeff_expr("+0-", 2, None, 0, "")
+        'x_shift2 - x_shift0'
+        >>> _build_coeff_expr("+0-0+0-0", 7, "+0-0", 0, "_cse_0")
+        '_cse_0 + (_cse_0 >>> 4)'
+        >>> _build_coeff_expr("000", 2, None, 0, "")
+        ''
     """
     if pattern is None:
         # Flat expression (no CSE)
@@ -328,6 +381,27 @@ def generate_csd_multipliers(
 
     Returns:
         Verilog module code as a string
+
+    Examples:
+        >>> code = generate_csd_multipliers(
+        ...     [("h0", "0000+0-0+0-0", 8, 11), ("h1", "+0-0+0-0+0-0", 8, 11)]
+        ... )
+        >>> "module csd_filter" in code
+        True
+        >>> "Cross-CSE" in code
+        True
+        >>> "h0 = 0;" in generate_csd_multipliers([("h0", "000", 8, 2)])
+        True
+        >>> generate_csd_multipliers([])
+        Traceback (most recent call last):
+            ...
+        ValueError: At least one coefficient is required
+        >>> generate_csd_multipliers(
+        ...     [("h0", "+0-", 8, 2), ("h1", "+0-", 9, 2)]
+        ... )  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+            ...
+        ValueError: All coefficients must share the same input_width and max_power ...
     """
     specs = _normalize_specs(coeffs)
     if not specs:
