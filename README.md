@@ -43,6 +43,22 @@ Furthermore, the library incorporates error-checking mechanisms to guarantee the
 
 In conclusion, this library offers a comprehensive set of tools for working with CSD representations, facilitating the conversion between decimal and CSD formats in a variety of ways.
 
+## Vectorized NumPy backend
+
+NumPy is an optional dependency for vectorized conversions on arrays:
+
+```bash
+pip install csdigit[numpy]
+```
+
+```python
+import numpy as np
+from csdigit.vectorized import to_csd_array, to_decimal_array
+
+csd = to_csd_array(np.array([28.5, -0.5]), places=2)  # ['+00-00.+0', '0.-0']
+values = to_decimal_array(csd)                        # [28.5, -0.5]
+```
+
 ## Used By
 
 [multiplierless](https://github.com/luk036/multiplierless)

@@ -63,24 +63,12 @@ def to_csd(decimal_value: float, places: int) -> str:
         remainder = exp - 1 if mant == 0.5 else exp
         csd_list = []
 
-    power_of_two = ldexp(1.0, remainder)
+    # Precompute the powers of two used for the integer and fractional digits.
+    powers_of_two = [ldexp(1.0, exponent) for exponent in range(remainder - 1, -places - 1, -1)]
 
-    for _ in range(remainder):
-        power_of_two /= 2.0
-        determinant = 1.5 * decimal_value
-        if determinant > power_of_two:
-            csd_list.append("+")
-            decimal_value -= power_of_two
-        elif determinant < -power_of_two:
-            csd_list.append("-")
-            decimal_value += power_of_two
-            logging.debug(f"decimal_value = {decimal_value}")
-        else:
-            csd_list.append("0")
-
-    csd_list.append(".")
-    for _ in range(places):
-        power_of_two /= 2.0
+    for index, power_of_two in enumerate(powers_of_two):
+        if index == remainder:
+            csd_list.append(".")
         determinant = 1.5 * decimal_value
         if determinant > power_of_two:
             csd_list.append("+")
@@ -90,6 +78,9 @@ def to_csd(decimal_value: float, places: int) -> str:
             decimal_value += power_of_two
         else:
             csd_list.append("0")
+
+    if remainder == len(powers_of_two):
+        csd_list.append(".")
 
     return "".join(csd_list)
 

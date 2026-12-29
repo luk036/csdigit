@@ -1,9 +1,74 @@
 [build-system]
-# AVOID CHANGING REQUIRES: IT WILL BE UPDATED BY PYSCAFFOLD!
-requires = ["setuptools>=46.1.0", "setuptools_scm[toml]>=5"]
+requires = ["setuptools>=77.0", "setuptools_scm[toml]>=5"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "csdigit"
+description = "Canonical Signed Digit Conversion in Python"
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.10"
+authors = [{ name = "Wai-Shing Luk", email = "luk036@gmail.com" }]
+license = "MIT"
+license-files = ["LICENSE.txt"]
+keywords = [
+    "canonical signed digit",
+    "csd",
+    "dsp",
+    "multiplier",
+    "signed-digit",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
+dependencies = []
+dynamic = ["version"]
+
+[project.optional-dependencies]
+numpy = ["numpy>=1.20"]
+testing = [
+    "setuptools",
+    "pytest",
+    "pytest-cov",
+    "pytest-benchmark",
+    "hypothesis",
+    "numpy>=1.20",
+]
+
+[project.urls]
+Homepage = "https://github.com/luk036/csdigit"
+Documentation = "https://csdigit.readthedocs.io/en/latest/"
+Source = "https://github.com/luk036/csdigit"
+
+[tool.setuptools]
+zip-safe = false
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+exclude = ["tests"]
+
+[tool.setuptools.package-data]
+csdigit = ["py.typed"]
 
 [tool.setuptools_scm]
 # For smarter version schemes and other configuration options,
 # check out https://github.com/pypa/setuptools_scm
 version_scheme = "no-guess-dev"
+
+[tool.ruff]
+line-length = 256
+target-version = "py310"
+extend-exclude = ["docs/conf.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
